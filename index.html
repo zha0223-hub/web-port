@@ -3,321 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web Port Games</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<title>web-port games</title>
 <style>
-  :root {
-    --bg: #14151c;
-    --panel: #1e2030;
-    --line: #2d3047;
-    --text: #ebe8f4;
-    --muted: #9a98b0;
-    --accent: #8fa0ff;
-    --ok: #7ee2b8;
-    --radius: 14px;
-    color-scheme: dark;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  button { font: inherit; color: inherit; cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* ---------- library ---------- */
-  #library { min-height: 100%; padding: 28px clamp(16px, 4vw, 48px) 64px; max-width: 1400px; margin: 0 auto; }
-  header { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; margin-bottom: 28px; }
-  h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-  .count { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
-  .search {
-    width: min(100%, 360px);
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 12px 18px;
-    color: var(--text);
-    font: inherit;
-  }
-  .search::placeholder { color: var(--muted); }
-
-  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
-  .tile {
-    position: relative;
-    display: flex; flex-direction: column;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 0;
-    text-align: left;
-    overflow: hidden;
-    transition: transform .15s ease, border-color .15s ease;
-  }
-  .tile:hover { transform: translateY(-3px); border-color: var(--accent); }
-  .cover {
-    aspect-ratio: 4 / 3;
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 2.6rem; letter-spacing: -0.04em;
-    color: rgba(255,255,255,.92);
-    text-shadow: 0 2px 14px rgba(0,0,0,.25);
-  }
-  .meta { padding: 12px 14px 14px; }
-  .name { font-weight: 600; font-size: 1rem; line-height: 1.25; }
-  .empty { grid-column: 1 / -1; color: var(--muted); padding: 40px 0; text-align: center; }
-
-  /* ---------- player ---------- */
-  #player { position: fixed; inset: 0; display: none; flex-direction: column; background: #000; z-index: 10; }
-  #player.open { display: flex; }
-  .bar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 12px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-  }
-  .bar .title { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .btn {
-    background: transparent; border: 1px solid var(--line); border-radius: 10px;
-    padding: 8px 12px; font-size: 0.9rem;
-  }
-  .btn:hover { border-color: var(--accent); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #12142a; font-weight: 600; }
-  .stage { position: relative; flex: 1; min-height: 0; }
-  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-  #loading {
-    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
-    background: var(--bg); color: var(--muted); z-index: 1;
-  }
-  #loading.done { display: none; }
-  .spinner {
-    width: 38px; height: 38px; border-radius: 50%;
-    border: 3px solid var(--line); border-top-color: var(--accent);
-    animation: spin .8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .spinner { animation-duration: 2.4s; }
-    .tile { transition: none; }
-  }
-  @media (max-width: 520px) {
-    .btn .label { display: none; }
-  }
+:root{
+  --bg:#14171c; --panel:#1c2128; --line:#2c343f; --text:#e8ecf1; --muted:#8f9aa8; --accent:#5ec2b7; --accent-ink:#0b1f1d;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--bg:#f3f5f7;--panel:#fff;--line:#d9dfe6;--text:#1a2028;--muted:#5d6877;--accent:#0f7f74;--accent-ink:#fff;color-scheme:light}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 8px 0 0;font-weight:700;letter-spacing:.2px}
+#count{color:var(--muted);font-size:13px}
+#search{flex:1;min-width:180px;max-width:360px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+#search:focus,button:focus-visible,.game:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.game{display:flex;flex-direction:column;justify-content:space-between;min-height:92px;padding:14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.game:hover{border-color:var(--accent)}
+.game b{font-size:15px;font-weight:650}
+.game span{color:var(--muted);font-size:12px;margin-top:10px}
+#empty{display:none;padding:40px 20px;color:var(--muted)}
+#player{display:none;position:fixed;inset:0;flex-direction:column;background:#000;z-index:10}
+#bar{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+#bar strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.act{padding:7px 12px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;cursor:pointer}
+button.act:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#frame{flex:1;width:100%;border:0;background:#000}
+#note{display:none;padding:8px 14px;background:var(--panel);color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
+<header>
+  <h1>web-port</h1>
+  <input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
+  <span id="count"></span>
+  <button class="act" id="checkall" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;cursor:pointer">Check all games</button>
+  <label style="color:var(--muted);font-size:13px">Launch:
+    <select id="mode" style="padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit">
+      <option value="page">Full page (most compatible)</option>
+      <option value="tab">New tab</option>
+      <option value="embed">Embedded player</option>
+    </select>
+  </label>
+</header>
+<div id="msg" role="status" style="display:none;margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--line)"></div>
+<main id="grid"></main>
+<p id="empty">No games match that search.</p>
 
-<main id="library">
-  <header>
-    <div>
-      <h1>Web Port Games</h1>
-      <div class="count" id="count"></div>
-    </div>
-    <input id="search" class="search" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games">
-  </header>
-  <div id="grid"></div>
-</main>
-
-<section id="player" aria-label="Game player">
-  <div class="bar">
-    <button class="btn" id="back" title="Back to games (Esc)">&larr; <span class="label">Games</span></button>
-    <div class="title" id="gameTitle"></div>
-    <button class="btn" id="reload" title="Reload game">Reload</button>
-    <a class="btn" id="newtab" target="_blank" rel="noopener" style="text-decoration:none" title="Open in new tab">New tab</a>
-    <button class="btn primary" id="full" title="Fullscreen">Fullscreen</button>
+<div id="player" role="dialog" aria-label="Game player">
+  <div id="bar">
+    <button class="act primary" id="back">Back to list</button>
+    <strong id="title"></strong>
+    <button class="act" id="reload">Reload</button>
+    <button class="act" id="full">Fullscreen</button>
+    <button class="act" id="newtab">Open in new tab</button>
   </div>
-  <div class="stage">
-    <div id="loading"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
-    <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write; cross-origin-isolated"></iframe>
-  </div>
-</section>
+  <iframe id="frame" allow="fullscreen; autoplay; gamepad; clipboard-write; cross-origin-isolated" allowfullscreen title="Game"></iframe>
+  <div id="note">If the game doesn't load, its folder may be empty (some are git submodules) or it needs a web server. Try "Open in new tab".</div>
+</div>
 
 <script>
-/* To add a game: push another entry. "path" is the folder that holds its index.html. */
-let GAMES = [
-  { name: "Amanda the Adventurer", path: "amanda-the-adventurer" },
-  { name: "Andy's Apple Farm", path: "andys-apple-farm" },
-  { name: "Baldi's Basics Classic Remastered", path: "baldi-remaster" },
-  { name: "Baldi's Basics Plus", path: "baldi-plus" },
-  { name: "Bendy and the Ink Machine", path: "bendy" },
-  { name: "BERGENTRUCK 201x", path: "bergentruck" },
-  { name: "BLOODMONEY!", path: "bloodmoney" },
-  { name: "Buckshot Roulette", path: "buckshot-roulette" },
-  { name: "Class of '09", path: "class-of-09" },
-  { name: "Cuphead", path: "cuphead" },
-  { name: "Dead Plate", path: "dead-plate" },
-  { name: "Deadseat", path: "deadseat" },
-  { name: "Deltatraveler", path: "deltatraveler" },
-  { name: "Do NOT Take This Cat Home", path: "donottakethiscathome" },
-  { name: "Fears to Fathom: Home Alone", path: "fears-to-fathom/home-alone" },
-  { name: "Getting Over It", path: "getting-over-it" },
-  { name: "Happy Sheepies", path: "happy-sheepies" },
-  { name: "Hotline Miami", path: "hotline-miami" },
-  { name: "Human Expenditure Program", path: "human-expenditure-program" },
-  { name: "Jelly Drift", path: "jelly-drift" },
-  { name: "Karlson", path: "karlson" },
-  { name: "Kindergarten 1 & 2", path: "kindergarten" },
-  { name: "Lacey's Flash Games", path: "lacysflashgames" },
-  { name: "Milkman Karlson", path: "milkman-karlson" },
-  { name: "Minesweeper Plus", path: "minesweeperplus" },
-  { name: "OMORI", path: "omori-fixed" },
-  { name: "People Playground", path: "people-playground" },
-  { name: "Pizza Tower", path: "pizza-tower" },
-  { name: "RAFT", path: "raft" },
-  { name: "R.E.P.O", path: "repo" },
-  { name: "Schoolboy Runaway", path: "schoolboy-runaway" },
-  { name: "Slender: The Eight Pages", path: "slender" },
-  { name: "Sonic.EXE", path: "sonic.exe" },
-  { name: "Speed Stars", path: "speed-stars" },
-  { name: "Tattletail", path: "tattletail" },
-  { name: "That's Not My Neighbor", path: "thats-not-my-neighbor" },
-  { name: "The Man From the Window", path: "the-man-in-the-window" },
-  { name: "ULTRAKILL", path: "ultrakill" },
-  { name: "Undertale Yellow", path: "undertale-yellow" },
-  { name: "Web Fishing", path: "web-fishing" },
-  { name: "Witch Heart", path: "witch-heart" },
-  { name: "Yandere Simulator", path: "yandere-simulator" },
-  { name: "Yume Nikki", path: "yume-nikki" }
-].sort((a, b) => a.name.localeCompare(b.name));
+// name = label shown on the card; path = folder in the repo (index.html is loaded from it)
+const GAMES = [
+  ["Amanda the Adventurer","amanda-the-adventurer"],
+  ["Andy's Apple Farm","andys-apple-farm"],
+  ["Baldi's Basics Plus","baldi-plus"],
+  ["Baldi's Basics Classic Remastered","baldi-remaster"],
+  ["Bendy and the Ink Machine","bendy"],
+  ["BERGENTRUCK 201x","bergentruck"],
+  ["BLOODMONEY!","bloodmoney"],
+  ["Buckshot Roulette","buckshot-roulette"],
+  ["Class of '09","class-of-09"],
+  ["Cuphead","cuphead"],
+  ["Dead Plate","dead-plate"],
+  ["Deadseat","deadseat"],
+  ["Deltatraveler","deltatraveler"],
+  ["Do NOT Take This Cat Home","donottakethiscathome"],
+  ["Fears to Fathom: Home Alone","fears-to-fathom/home-alone"],
+  ["Getting Over It","getting-over-it"],
+  ["Happy Sheepies","happy-sheepies"],
+  ["Hotline Miami","hotline-miami"],
+  ["Human Expenditure Program","human-expenditure-program"],
+  ["Jelly Drift","jelly-drift"],
+  ["Karlson","karlson"],
+  ["Kindergarten 1 & 2","kindergarten"],
+  ["Lacey's Flash Games","lacysflashgames"],
+  ["Milkman Karlson","milkman-karlson"],
+  ["Minesweeper Plus","minesweeperplus"],
+  ["OMORI","omori-fixed"],
+  ["People Playground","people-playground"],
+  ["Pizza Tower","pizza-tower"],
+  ["RAFT","raft"],
+  ["R.E.P.O","repo"],
+  ["Schoolboy Runaway","schoolboy-runaway"],
+  ["Slender: The Eight Pages","slender"],
+  ["Sonic.exe","sonic.exe"],
+  ["Speed Stars","speed-stars"],
+  ["Tattletail","tattletail"],
+  ["That's Not My Neighbor","thats-not-my-neighbor"],
+  ["The Man From the Window","the-man-in-the-window"],
+  ["Ultrakill","ultrakill"],
+  ["Undertale Yellow","undertale-yellow"],
+  ["Web Fishing","web-fishing"],
+  ["Witch Heart","witch-heart"],
+  ["Yandere Simulator","yandere-simulator"],
+  ["Yume Nikki","yume-nikki"]
+].sort((a,b)=>a[0].localeCompare(b[0],undefined,{sensitivity:"base"}))
+ .map(([name,path])=>({name,path,url:"./"+path+"/"}));
 
-const $ = id => document.getElementById(id);
-const grid = $("grid"), player = $("player"), frame = $("frame");
-let current = null;
+const grid=document.getElementById("grid"), search=document.getElementById("search"),
+      count=document.getElementById("count"), empty=document.getElementById("empty"),
+      player=document.getElementById("player"), frame=document.getElementById("frame"),
+      title=document.getElementById("title"), note=document.getElementById("note");
+let current=null;
 
-function hue(str) {
-  let h = 0;
-  for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return h;
+function render(){
+  const q=search.value.trim().toLowerCase();
+  const list=GAMES.filter(g=>g.name.toLowerCase().includes(q)||g.path.includes(q));
+  grid.innerHTML="";
+  list.forEach(g=>{
+    const b=document.createElement("button");
+    b.className="game"; b.type="button";
+    const n=document.createElement("b"); n.textContent=g.name;
+    const p=document.createElement("span"); p.textContent=g.path;
+    b.append(n,p);
+    b.addEventListener("click",()=>launch(g));
+    grid.appendChild(b);
+  });
+  count.textContent=list.length+" of "+GAMES.length+" games";
+  empty.style.display=list.length?"none":"block";
 }
-function initials(name) {
-  const words = name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean);
-  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
-}
 
-function render(filter = "") {
-  const q = filter.trim().toLowerCase();
-  const list = GAMES.filter(g => g.name.toLowerCase().includes(q));
-  $("count").textContent = q ? `${list.length} of ${GAMES.length} games` : `${GAMES.length} games`;
-  grid.replaceChildren();
-  if (!list.length) {
-    const d = document.createElement("div");
-    d.className = "empty";
-    d.textContent = "No games match that search.";
-    grid.append(d);
+const modeSel=document.getElementById("mode"), msg=document.getElementById("msg");
+try{ modeSel.value=localStorage.getItem("launchMode")||"page"; }catch(e){}
+modeSel.addEventListener("change",()=>{ try{localStorage.setItem("launchMode",modeSel.value);}catch(e){} });
+function say(t){ msg.textContent=t; msg.style.display=t?"block":"none"; }
+
+async function launch(g){
+  say("");
+  // Preflight: does the folder actually have an index.html? (Only works when served over http/https.)
+  if(location.protocol.startsWith("http")){
+    try{
+      const r=await fetch(g.url+"index.html",{method:"GET",cache:"no-store"});
+      if(!r.ok){ say(g.name+": nothing found at "+g.url+"index.html (HTTP "+r.status+"). The folder may be empty (git submodule not checked out) or the entry file has a different name. Fix the path in the GAMES list."); return; }
+    }catch(e){ /* network error: try launching anyway */ }
+  } else {
+    say("This page is opened from a file. Games need a web server (e.g. GitHub Pages, or `python -m http.server` in the repo folder).");
     return;
   }
-  for (const g of list) {
-    const h = hue(g.name);
-    const b = document.createElement("button");
-    b.className = "tile";
-    b.innerHTML = `<div class="cover" style="background:linear-gradient(135deg,hsl(${h} 55% 38%),hsl(${(h + 50) % 360} 60% 24%))"></div>
-                   <div class="meta"><div class="name"></div></div>`;
-    b.querySelector(".cover").textContent = initials(g.name);
-    b.querySelector(".name").textContent = g.name;
-    b.addEventListener("click", () => openGame(g));
-    grid.append(b);
-  }
+  const m=modeSel.value;
+  if(m==="page") location.href=g.url;
+  else if(m==="tab") window.open(g.url,"_blank");
+  else openGame(g);
 }
 
-function slug(g) { return g.path; }
-function url(g) { return g.path.split("/").map(encodeURIComponent).join("/") + "/"; }
-
-function openGame(g, updateHash = true) {
-  current = g;
-  $("gameTitle").textContent = g.name;
-  $("newtab").href = url(g);
-  $("loading").classList.remove("done");
-  $("loadingText").textContent = `Loading ${g.name}…`;
-  player.classList.add("open");
-  document.body.style.overflow = "hidden";
-  frame.src = url(g);
-  if (updateHash) location.hash = slug(g);
-}
-
-function closeGame(updateHash = true) {
-  player.classList.remove("open");
-  document.body.style.overflow = "";
-  frame.src = "about:blank";          // stops audio and the game loop
-  current = null;
-  if (updateHash && location.hash) history.pushState("", document.title, location.pathname + location.search);
-}
-
-frame.addEventListener("load", () => {
-  if (frame.src === "about:blank" || !current) return;
-  $("loading").classList.add("done");
-  frame.focus();
+document.getElementById("checkall").addEventListener("click",async()=>{
+  if(!location.protocol.startsWith("http")){ say("Open this page from your hosted site (GitHub Pages), not from a downloaded file."); return; }
+  say("Checking "+GAMES.length+" games...");
+  const bad=[]; let ok=0;
+  await Promise.all(GAMES.map(async g=>{
+    try{ const r=await fetch(g.url+"index.html",{cache:"no-store"}); if(r.ok) ok++; else bad.push(g.name+" ("+r.status+")"); }
+    catch(e){ bad.push(g.name+" (error)"); }
+  }));
+  say(ok+" games have an index.html. "+(bad.length?"Missing: "+bad.sort().join(", "):"None missing."));
 });
 
-$("back").addEventListener("click", () => closeGame());
-$("reload").addEventListener("click", () => { if (current) openGame(current, false); });
-$("full").addEventListener("click", () => {
-  const el = frame;
-  (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+function openGame(g,skipHash){
+  current=g;
+  title.textContent=g.name;
+  frame.src=g.url;
+  player.style.display="flex";
+  document.body.style.overflow="hidden";
+  note.style.display="block";
+  if(!skipHash) location.hash=g.path.replace(/[^a-z0-9.\-]/gi,"-");
+}
+function closeGame(){
+  player.style.display="none";
+  frame.src="about:blank";
+  document.body.style.overflow="";
+  current=null;
+  if(location.hash) history.replaceState(null,"",location.pathname+location.search);
+}
+
+document.getElementById("back").onclick=closeGame;
+document.getElementById("reload").onclick=()=>{ if(current) frame.src=current.url; };
+document.getElementById("newtab").onclick=()=>{ if(current) window.open(current.url,"_blank","noopener"); };
+document.getElementById("full").onclick=()=>{ (frame.requestFullscreen||frame.webkitRequestFullscreen||(()=>{})).call(frame); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && current && !document.fullscreenElement) closeGame(); });
+search.addEventListener("input",render);
+
+window.addEventListener("hashchange",()=>{
+  const h=location.hash.slice(1);
+  const g=GAMES.find(x=>x.path.replace(/[^a-z0-9.\-]/gi,"-")===h);
+  if(g && (!current||current!==g)) openGame(g,true);
+  else if(!g && current) closeGame();
 });
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && current && !document.fullscreenElement) closeGame();
-});
-$("search").addEventListener("input", e => render(e.target.value));
-
-function route() {
-  const key = decodeURIComponent(location.hash.slice(1));
-  const g = GAMES.find(x => slug(x) === key);
-  if (g) { if (!current || current !== g) openGame(g, false); }
-  else if (current) closeGame(false);
-}
-window.addEventListener("hashchange", route);
-
-/* ---------- auto-discover every folder in the repo ----------
-   The hard-coded list above supplies nice display names and works offline.
-   On load we also ask GitHub for the repo's folders, so games with any
-   folder name show up automatically (cached for 1 hour to stay under the
-   60 requests/hour API limit). */
-const REPO = "zha0223-hub/web-port";
-const SKIP = new Set(["node_modules", "assets", "docs", "images", "img", "css", "js"]);
-
-function prettify(folder) {
-  return folder.replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-}
-
-async function fetchFolders() {
-  try {
-    const cached = JSON.parse(localStorage.getItem("wp-folders") || "null");
-    if (cached && Date.now() - cached.t < 3600e3) return cached.list;
-  } catch (e) {}
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/`);
-  if (!res.ok) throw new Error("GitHub API " + res.status);
-  const list = (await res.json())
-    .filter(x => (x.type === "dir" || x.type === "submodule") && !x.name.startsWith(".") && !SKIP.has(x.name))
-    .map(x => x.name);
-  try { localStorage.setItem("wp-folders", JSON.stringify({ t: Date.now(), list })); } catch (e) {}
-  return list;
-}
-
-async function discover() {
-  try {
-    const folders = await fetchFolders();
-    const known = new Map(GAMES.map(g => [g.path, g]));
-    const nested = GAMES.map(g => g.path).filter(p => p.includes("/"));
-    const merged = [];
-    for (const f of folders) {
-      if (nested.some(p => p.startsWith(f + "/"))) continue;   // e.g. fears-to-fathom -> handled by its nested entry
-      merged.push(known.get(f) || { name: prettify(f), path: f });
-    }
-    for (const p of nested) merged.push(known.get(p));
-    GAMES = merged.sort((a, b) => a.name.localeCompare(b.name));
-    render($("search").value);
-    route();
-  } catch (e) {
-    console.warn("Folder discovery failed, using built-in list:", e);
-  }
-}
 
 render();
-route();
-discover();
+if(location.hash) window.dispatchEvent(new Event("hashchange"));
 </script>
 </body>
 </html>
