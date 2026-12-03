@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10121b">
+<meta name="description" content="De La Game — browse and launch games from the web-port collection.">
+<title>De La Game — Game Library</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0d14;--panel:#171925;--panel2:#1d2030;--text:#f6f4fb;--muted:#a6a5b8;--purple:#a78bfa;--pink:#f48fb8;--line:#ffffff16}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#53358b38,transparent 34rem),radial-gradient(ellipse at 95% 25%,#a33e7130,transparent 30rem),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{width:min(1180px,calc(100% - 40px));margin:auto}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:var(--text);font-weight:800;font-size:19px;letter-spacing:-.7px}.mark{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:linear-gradient(135deg,#8d65ed,#e77eae);color:#fff;font-weight:900}.brand span:last-child b{color:var(--purple)}.top-note{color:var(--muted);font-size:13px}
+.hero{padding:66px 0 34px}.eyebrow{color:#c2a9ff;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(38px,7vw,66px);line-height:1.02;letter-spacing:-3px;margin:13px 0 14px}.hero h1 span{background:linear-gradient(90deg,#b7a0ff,#f49ac3);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{max-width:620px;color:var(--muted);font-size:16px;margin:0}
+.toolbar{display:flex;gap:12px;align-items:center;margin:25px 0 18px;flex-wrap:wrap}.search{flex:1;min-width:220px;background:#171925;border:1px solid var(--line);border-radius:13px;padding:14px 16px;color:var(--text);font:inherit;outline:none}.search:focus{border-color:#a78bfa99;box-shadow:0 0 0 3px #a78bfa18}.count{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding-bottom:65px}.game{display:flex;flex-direction:column;min-height:145px;padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b1e2c,#141620);text-decoration:none;color:var(--text);transition:transform .18s,border-color .18s,background .18s;position:relative;overflow:hidden}.game:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-55px;top:-55px;background:var(--glow,#9a7af4);opacity:.14;filter:blur(4px)}.game:hover{transform:translateY(-3px);border-color:#b49aff88;background:var(--panel2)}.game:focus-visible{outline:2px solid var(--purple);outline-offset:3px}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.game-icon{width:34px;height:34px;border-radius:11px;background:#ffffff0d;display:grid;place-items:center;color:#d6c8ff;font-size:18px}.open{color:#b9a2ff;font-size:18px}.game h2{font-size:17px;margin:0 0 5px;letter-spacing:-.3px}.game small{color:var(--muted);font-size:12px}.empty{display:none;color:var(--muted);padding:35px;text-align:center;border:1px dashed var(--line);border-radius:14px}.foot{border-top:1px solid var(--line);padding:22px 0 35px;color:var(--muted);font-size:12px}.foot a{color:#c4b0ff}
+@media(max-width:600px){.wrap{width:min(100% - 28px,1180px)}.hero{padding-top:48px}.top-note{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game{padding:14px;min-height:135px}.game h2{font-size:15px}.hero h1{letter-spacing:-2px}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+<a class="brand" href="./"><span class="mark">D</span><span>de la <b>game</b></span></a>
+<div class="top-note">A library of games · Pick one and play</div>
+</header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">The web-port collection</div>
+<h1>Find your next <span>game.</span></h1>
+<p>Browse the games in this repository and open one straight from its folder. Search by title to find something quickly.</p>
+</section>
+<div class="toolbar">
+<input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games">
+<div class="count"><strong id="shown">0</strong> games</div>
+</div>
+<section class="grid" id="games" aria-label="Game library"></section>
+<div class="empty" id="empty">No games match that search.</div>
+</main>
+<footer class="foot"><div class="wrap">De La Game · Game files remain in their original folders. <a href="https://github.com/zha0223-hub/web-port">View source repository</a></div></footer>
+<script>
+const games = [
+["Amanda the Adventurer","amanda-the-adventurer/index.html"],["Andy's Apple Farm","andys-apple-farm/index.html"],["Baldi's Basics Plus","baldi-plus/index.html"],["Baldi's Basics Classic Remastered","baldi-remaster/index.html"],["Bendy and the Ink Machine","bendy/index.html"],["BERGENTRUCK 201X","bergentruck/BERGENTRUCK_201X.html"],["BLOODMONEY!","bloodmoney/index.html"],["Buckshot Roulette","buckshot-roulette/index.html"],["Class of '09","class-of-09/index.html"],["Dead Plate","dead-plate/index.html"],["Deadseat","deadseat/index.html"],["Deltatraveler","deltatraveler/index.html"],["Do NOT Take This Cat Home","donottakethiscathome/index.html"],["Fears to Fathom: Home Alone","fears-to-fathom/home-alone/index.html"],["Getting Over It","getting-over-it/index.html"],["Happy Sheepies","happy-sheepies/index.html"],["Hotline Miami","hotline-miami/index.html"],["Human Expenditure Program","human-expenditure-program/index.html"],["Jelly Drift","jelly-drift/index.html"],["Karlson","karlson/index.html"],["Kindergarten","kindergarten/1/index.html"],["Lacey's Flash Games","lacysflashgames/index.html"],["Milkman Karlson","milkman-karlson/index.html"],["Minesweeper Plus","minesweeperplus/MinesweeperPlus.html"],["OMORI","omori-fixed/index.html"],["People Playground","people-playground/index.html"],["Pizza Tower","pizza-tower/index.html"],["RAFT","raft/index.html"],["R.E.P.O.","repo/index.html"],["Schoolboy Runaway","schoolboy-runaway/index.html"],["Slender: The Eight Pages","slender/index.html"],["Sonic.exe","sonic.exe/index.html"],["Speed Stars","speed-stars/index.html"],["Tattletail","tattletail/index.html"],["That's Not My Neighbor","thats-not-my-neighbor/index.html"],["The Man in the Window","the-man-in-the-window/index.html"],["ULTRAKILL","ultrakill/index.html"],["Undertale Yellow","undertale-yellow/index.html"],["Web Fishing","web-fishing/index.html"],["Witch's Heart","witch-heart/index.html"],["Yandere Simulator","yandere-simulator/index.html"],["Yume Nikki","yume-nikki/index.html"]
+];
+const grid=document.getElementById("games"),search=document.getElementById("search"),shown=document.getElementById("shown"),empty=document.getElementById("empty");
+const icons=["✦","◈","▣","⌁","✧","◉","◇","▤"];
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const list=games.filter(g=>g[0].toLowerCase().includes(q));
+ shown.textContent=list.length;
+ empty.style.display=list.length?"none":"block";
+ grid.innerHTML=list.map((g,i)=>'<a class="game" href="'+g[1]+'" style="--glow:'+(i%2?'#ed86b5':'#9b83ff')+'"><div class="game-top"><span class="game-icon">'+icons[i%icons.length]+'</span><span class="open" aria-hidden="true">↗</span></div><h2>'+g[0]+'</h2><small>Open game</small></a>').join("");
+}
+search.addEventListener("input",render);render();
+</script>
+</body>
+</html>
