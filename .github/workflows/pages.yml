@@ -1,0 +1,65 @@
+name: Deploy De La Game to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "happy-sheepies/**"
+      - "speed-stars/**"
+      - "web-fishing/**"
+      - "jelly-drift/**"
+      - "minesweeperplus/**"
+      - "bergentruck/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out only the selected game folders
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            index.html
+            happy-sheepies
+            speed-stars
+            web-fishing
+            jelly-drift
+            minesweeperplus
+            bergentruck
+          sparse-checkout-cone-mode: true
+
+      - name: Prepare website
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp -R happy-sheepies speed-stars web-fishing jelly-drift minesweeperplus bergentruck _site/
+          touch _site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
