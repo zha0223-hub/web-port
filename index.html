@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Port Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #14151c;
+    --panel: #1e2030;
+    --line: #2d3047;
+    --text: #ebe8f4;
+    --muted: #9a98b0;
+    --accent: #8fa0ff;
+    --ok: #7ee2b8;
+    --radius: 14px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- library ---------- */
+  #library { min-height: 100%; padding: 28px clamp(16px, 4vw, 48px) 64px; max-width: 1400px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; margin-bottom: 28px; }
+  h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .count { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
+  .search {
+    width: min(100%, 360px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 12px 18px;
+    color: var(--text);
+    font: inherit;
+  }
+  .search::placeholder { color: var(--muted); }
+
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .tile {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0;
+    text-align: left;
+    overflow: hidden;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .cover {
+    aspect-ratio: 4 / 3;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 2.6rem; letter-spacing: -0.04em;
+    color: rgba(255,255,255,.92);
+    text-shadow: 0 2px 14px rgba(0,0,0,.25);
+  }
+  .meta { padding: 12px 14px 14px; }
+  .name { font-weight: 600; font-size: 1rem; line-height: 1.25; }
+  .empty { grid-column: 1 / -1; color: var(--muted); padding: 40px 0; text-align: center; }
+
+  /* ---------- player ---------- */
+  #player { position: fixed; inset: 0; display: none; flex-direction: column; background: #000; z-index: 10; }
+  #player.open { display: flex; }
+  .bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar .title { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn {
+    background: transparent; border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 12px; font-size: 0.9rem;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #12142a; font-weight: 600; }
+  .stage { position: relative; flex: 1; min-height: 0; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  #loading {
+    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
+    background: var(--bg); color: var(--muted); z-index: 1;
+  }
+  #loading.done { display: none; }
+  .spinner {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 3px solid var(--line); border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 2.4s; }
+    .tile { transition: none; }
+  }
+  @media (max-width: 520px) {
+    .btn .label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<main id="library">
+  <header>
+    <div>
+      <h1>Web Port Games</h1>
+      <div class="count" id="count"></div>
+    </div>
+    <input id="search" class="search" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games">
+  </header>
+  <div id="grid"></div>
+</main>
+
+<section id="player" aria-label="Game player">
+  <div class="bar">
+    <button class="btn" id="back" title="Back to games (Esc)">&larr; <span class="label">Games</span></button>
+    <div class="title" id="gameTitle"></div>
+    <button class="btn" id="reload" title="Reload game">Reload</button>
+    <a class="btn" id="newtab" target="_blank" rel="noopener" style="text-decoration:none" title="Open in new tab">New tab</a>
+    <button class="btn primary" id="full" title="Fullscreen">Fullscreen</button>
+  </div>
+  <div class="stage">
+    <div id="loading"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
+    <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write; cross-origin-isolated"></iframe>
+  </div>
+</section>
+
+<script>
+/* To add a game: push another entry. "path" is the folder that holds its index.html. */
+let GAMES = [
+  { name: "Amanda the Adventurer", path: "amanda-the-adventurer" },
+  { name: "Andy's Apple Farm", path: "andys-apple-farm" },
+  { name: "Baldi's Basics Classic Remastered", path: "baldi-remaster" },
+  { name: "Baldi's Basics Plus", path: "baldi-plus" },
+  { name: "Bendy and the Ink Machine", path: "bendy" },
+  { name: "BERGENTRUCK 201x", path: "bergentruck" },
+  { name: "BLOODMONEY!", path: "bloodmoney" },
+  { name: "Buckshot Roulette", path: "buckshot-roulette" },
+  { name: "Class of '09", path: "class-of-09" },
+  { name: "Cuphead", path: "cuphead" },
+  { name: "Dead Plate", path: "dead-plate" },
+  { name: "Deadseat", path: "deadseat" },
+  { name: "Deltatraveler", path: "deltatraveler" },
+  { name: "Do NOT Take This Cat Home", path: "donottakethiscathome" },
+  { name: "Fears to Fathom: Home Alone", path: "fears-to-fathom/home-alone" },
+  { name: "Getting Over It", path: "getting-over-it" },
+  { name: "Happy Sheepies", path: "happy-sheepies" },
+  { name: "Hotline Miami", path: "hotline-miami" },
+  { name: "Human Expenditure Program", path: "human-expenditure-program" },
+  { name: "Jelly Drift", path: "jelly-drift" },
+  { name: "Karlson", path: "karlson" },
+  { name: "Kindergarten 1 & 2", path: "kindergarten" },
+  { name: "Lacey's Flash Games", path: "lacysflashgames" },
+  { name: "Milkman Karlson", path: "milkman-karlson" },
+  { name: "Minesweeper Plus", path: "minesweeperplus" },
+  { name: "OMORI", path: "omori-fixed" },
+  { name: "People Playground", path: "people-playground" },
+  { name: "Pizza Tower", path: "pizza-tower" },
+  { name: "RAFT", path: "raft" },
+  { name: "R.E.P.O", path: "repo" },
+  { name: "Schoolboy Runaway", path: "schoolboy-runaway" },
+  { name: "Slender: The Eight Pages", path: "slender" },
+  { name: "Sonic.EXE", path: "sonic.exe" },
+  { name: "Speed Stars", path: "speed-stars" },
+  { name: "Tattletail", path: "tattletail" },
+  { name: "That's Not My Neighbor", path: "thats-not-my-neighbor" },
+  { name: "The Man From the Window", path: "the-man-in-the-window" },
+  { name: "ULTRAKILL", path: "ultrakill" },
+  { name: "Undertale Yellow", path: "undertale-yellow" },
+  { name: "Web Fishing", path: "web-fishing" },
+  { name: "Witch Heart", path: "witch-heart" },
+  { name: "Yandere Simulator", path: "yandere-simulator" },
+  { name: "Yume Nikki", path: "yume-nikki" }
+].sort((a, b) => a.name.localeCompare(b.name));
+
+const $ = id => document.getElementById(id);
+const grid = $("grid"), player = $("player"), frame = $("frame");
+let current = null;
+
+function hue(str) {
+  let h = 0;
+  for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return h;
+}
+function initials(name) {
+  const words = name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+}
+
+function render(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const list = GAMES.filter(g => g.name.toLowerCase().includes(q));
+  $("count").textContent = q ? `${list.length} of ${GAMES.length} games` : `${GAMES.length} games`;
+  grid.replaceChildren();
+  if (!list.length) {
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "No games match that search.";
+    grid.append(d);
+    return;
+  }
+  for (const g of list) {
+    const h = hue(g.name);
+    const b = document.createElement("button");
+    b.className = "tile";
+    b.innerHTML = `<div class="cover" style="background:linear-gradient(135deg,hsl(${h} 55% 38%),hsl(${(h + 50) % 360} 60% 24%))"></div>
+                   <div class="meta"><div class="name"></div></div>`;
+    b.querySelector(".cover").textContent = initials(g.name);
+    b.querySelector(".name").textContent = g.name;
+    b.addEventListener("click", () => openGame(g));
+    grid.append(b);
+  }
+}
+
+function slug(g) { return g.path; }
+function url(g) { return g.path.split("/").map(encodeURIComponent).join("/") + "/"; }
+
+function openGame(g, updateHash = true) {
+  current = g;
+  $("gameTitle").textContent = g.name;
+  $("newtab").href = url(g);
+  $("loading").classList.remove("done");
+  $("loadingText").textContent = `Loading ${g.name}…`;
+  player.classList.add("open");
+  document.body.style.overflow = "hidden";
+  frame.src = url(g);
+  if (updateHash) location.hash = slug(g);
+}
+
+function closeGame(updateHash = true) {
+  player.classList.remove("open");
+  document.body.style.overflow = "";
+  frame.src = "about:blank";          // stops audio and the game loop
+  current = null;
+  if (updateHash && location.hash) history.pushState("", document.title, location.pathname + location.search);
+}
+
+frame.addEventListener("load", () => {
+  if (frame.src === "about:blank" || !current) return;
+  $("loading").classList.add("done");
+  frame.focus();
+});
+
+$("back").addEventListener("click", () => closeGame());
+$("reload").addEventListener("click", () => { if (current) openGame(current, false); });
+$("full").addEventListener("click", () => {
+  const el = frame;
+  (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && current && !document.fullscreenElement) closeGame();
+});
+$("search").addEventListener("input", e => render(e.target.value));
+
+function route() {
+  const key = decodeURIComponent(location.hash.slice(1));
+  const g = GAMES.find(x => slug(x) === key);
+  if (g) { if (!current || current !== g) openGame(g, false); }
+  else if (current) closeGame(false);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- auto-discover every folder in the repo ----------
+   The hard-coded list above supplies nice display names and works offline.
+   On load we also ask GitHub for the repo's folders, so games with any
+   folder name show up automatically (cached for 1 hour to stay under the
+   60 requests/hour API limit). */
+const REPO = "zha0223-hub/web-port";
+const SKIP = new Set(["node_modules", "assets", "docs", "images", "img", "css", "js"]);
+
+function prettify(folder) {
+  return folder.replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
+async function fetchFolders() {
+  try {
+    const cached = JSON.parse(localStorage.getItem("wp-folders") || "null");
+    if (cached && Date.now() - cached.t < 3600e3) return cached.list;
+  } catch (e) {}
+  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/`);
+  if (!res.ok) throw new Error("GitHub API " + res.status);
+  const list = (await res.json())
+    .filter(x => (x.type === "dir" || x.type === "submodule") && !x.name.startsWith(".") && !SKIP.has(x.name))
+    .map(x => x.name);
+  try { localStorage.setItem("wp-folders", JSON.stringify({ t: Date.now(), list })); } catch (e) {}
+  return list;
+}
+
+async function discover() {
+  try {
+    const folders = await fetchFolders();
+    const known = new Map(GAMES.map(g => [g.path, g]));
+    const nested = GAMES.map(g => g.path).filter(p => p.includes("/"));
+    const merged = [];
+    for (const f of folders) {
+      if (nested.some(p => p.startsWith(f + "/"))) continue;   // e.g. fears-to-fathom -> handled by its nested entry
+      merged.push(known.get(f) || { name: prettify(f), path: f });
+    }
+    for (const p of nested) merged.push(known.get(p));
+    GAMES = merged.sort((a, b) => a.name.localeCompare(b.name));
+    render($("search").value);
+    route();
+  } catch (e) {
+    console.warn("Folder discovery failed, using built-in list:", e);
+  }
+}
+
+render();
+route();
+discover();
+</script>
+</body>
+</html>
